@@ -5,7 +5,7 @@
    Anything else goes to the coach's own Claude or ChatGPT (their pick, kept on this device) with the game context attached. */
 (function () {
   'use strict';
-  var WAF = window.WAF || {}, E = window.WAFE, root = document.documentElement;
+  var coAIch = window.WAF || {}, E = window.WAFE, root = document.documentElement;
   var KEY = 'waf_key', SNAP = 'waf_dash_snap', GAME = 'waf_dash_game', THEME = 'waf_theme';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* full or private */ } }
@@ -88,11 +88,11 @@
     var f = function (n, label, v, hint) { return '<label class="dz-field"><span>' + label + '</span><input name="' + n + '" value="' + esc(v || '') + '"' + (hint ? ' inputmode="decimal" placeholder="' + hint + '"' : '') + '></label>'; };
     var lv = cur.level || (/high|hs|varsity/i.test(String(p.level || p.division || '')) ? 'high_school' : 'high_school');
     $('#fresh').textContent = '';
-    $('#dz-root').innerHTML = '<section class="dz-sec dz-setup"><h2>Set up tonight\'s game</h2><p class="sub">Your team is not in WAF\'s college database, so tonight runs on your numbers and what you chart. Every tap in Game mode is saved with the clock and score, and becomes your own play-by-play.</p>' +
+    $('#dz-root').innerHTML = '<section class="dz-sec dz-setup"><h2>Set up tonight\'s game</h2><p class="sub">Your team is not in coAIch\'s college database, so tonight runs on your numbers and what you chart. Every tap in Game mode is saved with the clock and score, and becomes your own play-by-play.</p>' +
       '<form id="setup"><div class="dz-fields">' + f('us', 'Your team', cur.us || p.team_name) + f('them', 'Opponent', cur.them || p.next_opponent) +
       '<label class="dz-field"><span>Level</span><select name="level">' + [['high_school', 'High school'], ['college_men', 'College men'], ['college_women', 'College women']].map(function (o) { return '<option value="' + o[0] + '"' + (lv === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
       (lv === 'high_school' ? '<div class="dz-fields dz-mt"><label class="dz-field"><span>Shot clock</span><select name="sc"><option value="35"' + (cur.sc !== 'none' ? ' selected' : '') + '>35 seconds</option><option value="none"' + (cur.sc === 'none' ? ' selected' : '') + '>None</option></select></label></div>' : '') +
-      '<p class="dz-small dz-mt">Season shooting. Leave these blank if you saved box scores on <a href="stats.html">Your stats</a>: WAF adds them up. Optional, but late-game calls are much better with numbers.</p><div class="dz-fields">' +
+      '<p class="dz-small dz-mt">Season shooting. Leave these blank if you saved box scores on <a href="stats.html">Your stats</a>: coAIch adds them up. Optional, but late-game calls are much better with numbers.</p><div class="dz-fields">' +
       f('our_ft', 'Our FT%', cur.our_ft, 'e.g. 64') + f('our_3p', 'Our 3PT%', cur.our_3p, 'e.g. 31') + f('their_ft', 'Their FT%', cur.their_ft, 'e.g. 60') + f('their_3p', 'Their 3PT%', cur.their_3p, 'e.g. 29') + '</div>' +
       '<div class="dz-box-bar"><button class="btn btn-primary" type="submit">Start</button></div></form></section>';
   }
@@ -333,7 +333,7 @@
   }
   function claudePrompt(q) {
     var us = teamName(D.us, 'my team'), th = teamName(D.them, 'the opponent'), live = $('body').getAttribute('data-mode') === 'game';
-    var ctx = 'Use the WAF tools. I coach ' + us + '; ' + (D.them ? 'next opponent ' + th + (D.them.id ? ' (team_id ' + D.them.id + ')' : '') : 'no opponent picked') + (D.us && D.us.id ? ', our team_id ' + D.us.id : '') + ', league ' + D.g + '.';
+    var ctx = 'Use the coAIch tools. I coach ' + us + '; ' + (D.them ? 'next opponent ' + th + (D.them.id ? ' (team_id ' + D.them.id + ')' : '') : 'no opponent picked') + (D.us && D.us.id ? ', our team_id ' + D.us.id : '') + ', league ' + D.g + '.';
     if (live) ctx += ' LIVE GAME: ' + G.per + ' ' + G.clock + ', ' + us + ' ' + G.us + ' - ' + th + ' ' + G.th + ', ' + (G.ball === 'us' ? 'our' : 'their') + ' ball, shot clock ' + G.sc + ', team fouls us ' + G.fu + ' them ' + G.ft + '. Answer in 3 short lines.';
     return ctx + '\n\n' + q;
   }
@@ -352,7 +352,7 @@
     if (!o) return '';
     return '<div class="dz-call">' + esc(o.call) + '</div>' + (o.why.length ? '<ul>' + o.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
       (o.nums && o.nums.length ? '<div class="dz-nums">' + o.nums.map(function (n) { return '<span>' + esc(n[0]) + ' <b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '') +
-      '<div class="dz-ans-foot"><small>' + esc(o.foot || 'From WAF play-by-play and box scores, updated daily.') + '</small><button type="button" class="btn btn-sm" data-claude="' + esc(o.q) + '">' + icon('i-chat') + 'Ask ' + aiName() + ' for more</button></div>';
+      '<div class="dz-ans-foot"><small>' + esc(o.foot || 'From coAIch play-by-play and box scores, updated daily.') + '</small><button type="button" class="btn btn-sm" data-claude="' + esc(o.q) + '">' + icon('i-chat') + 'Ask ' + aiName() + ' for more</button></div>';
   }
 
   /* ---------- render ---------- */
@@ -398,7 +398,7 @@
     if (R) meta += (meta ? ' · ' : '') + '<b>' + esc(R.record) + '</b> (' + esc(R.season) + ') · home ' + esc(R.home) + ' · away ' + esc(R.away) + ' · within 5: ' + esc(R.within_5_pts);
     var note = '';
     var first = up[0];
-    if (first && !first.opp_id) note = '<div class="dz-note only-scout">' + icon('i-cal') + '<div><b>' + esc(fmtDay(first.date)) + ' ' + (first.home ? 'vs ' : 'at ') + esc(first.opp) + '</b> is not in WAF\'s database yet, so this shows the next game that is. Ask ' + aiName() + ' about that game and it will use what you upload.</div></div>';
+    if (first && !first.opp_id) note = '<div class="dz-note only-scout">' + icon('i-cal') + '<div><b>' + esc(fmtDay(first.date)) + ' ' + (first.home ? 'vs ' : 'at ') + esc(first.opp) + '</b> is not in coAIch\'s database yet, so this shows the next game that is. Ask ' + aiName() + ' about that game and it will use what you upload.</div></div>';
     if (D.manual) return '<div class="dz-head"><div><h1>' + esc(D.us.name) + ' vs ' + esc(D.them.name) + '</h1><div class="dz-meta">' + (D.level === 'high_school' ? 'High school' : D.level === 'college_women' ? 'College women' : 'College men') + ' · ' + (D.us.src || D.them.src ? 'numbers: ' + esc([D.us.src && 'you (' + D.us.src + ')', D.them.src && 'them (' + D.them.src + ')'].filter(Boolean).join('; ')) : 'no season numbers yet: add box scores on Your stats') + (D.noShotClock ? ' · no shot clock' : '') + '</div></div><button type="button" class="btn" data-setup>Edit game setup</button></div>';
     return '<div class="dz-head"><div><h1>' + sw + title + '</h1><div class="dz-meta">' + meta + '</div></div>' +
       (up.length ? '<label class="dz-pick">Opponent<select id="opp">' + opts + '</select></label>' : '') + '</div>' + note;
@@ -413,12 +413,12 @@
   function scoutHTML() {
     var T = D.them, U = D.us;
     if (D.manual && (D.them.stats || D.us.stats)) return [D.them, D.us].filter(function (s) { return s.stats; }).map(playersHTML).join('') + '<p class="dz-small dz-mt20"><a href="stats.html">Add or fix box scores</a> · chart tonight in Game mode and it is added after you save.</p>';
-    if (D.manual) return '<section class="dz-sec"><h2>Scouting comes from your charts</h2><p class="sub">There is no public play-by-play for this level, so WAF builds it from what you chart. Chart each game in Game mode and tap Save game to Hub. Then ask your AI things like: what did they run after timeouts in the games we charted? It adds up every saved chart. Box scores and film you upload to your AI count too.</p><div class="dz-box-bar"><a class="btn" href="stats.html">Add box scores</a><button type="button" class="btn btn-primary" data-set-mode="game">Open Game mode</button><button type="button" class="btn" data-setup>Edit game setup</button></div></section>';
-    if (!T) return '<section class="dz-sec"><h2>No upcoming opponent with data</h2><p class="sub">When your schedule shows a game against a team in WAF\'s database, it appears here.</p></section>';
+    if (D.manual) return '<section class="dz-sec"><h2>Scouting comes from your charts</h2><p class="sub">There is no public play-by-play for this level, so coAIch builds it from what you chart. Chart each game in Game mode and tap Save game to Hub. Then ask your AI things like: what did they run after timeouts in the games we charted? It adds up every saved chart. Box scores and film you upload to your AI count too.</p><div class="dz-box-bar"><a class="btn" href="stats.html">Add box scores</a><button type="button" class="btn btn-primary" data-set-mode="game">Open Game mode</button><button type="button" class="btn" data-setup>Edit game setup</button></div></section>';
+    if (!T) return '<section class="dz-sec"><h2>No upcoming opponent with data</h2><p class="sub">When your schedule shows a game against a team in coAIch\'s database, it appears here.</p></section>';
     var K = keys(), R = T.report || {}, o = R.offense || {}, d = R.defense_opponents || {};
     var keysH = '<section class="dz-sec"><h2>Keys</h2><p class="sub">Straight from their box scores and play-by-play</p><ol class="dz-keys">' + K.map(function (k, i) { return '<li><span class="k">' + (i + 1) + '</span><div><strong>' + esc(k[0]) + '</strong><span>' + esc(k[1]) + '</span></div></li>'; }).join('') + '</ol></section>';
     var qH = '<section class="dz-sec"><h2>Ask</h2><p class="sub">Answers are instant and work with no signal</p>' + qButtons(SCOUT_Q, 'scout') + '<div class="dz-ans" id="ans-scout">' + ans.scout + '</div>' + askBox('scout') + '</section>';
-    var plH = '<section class="dz-sec"><h2>Their players</h2><p class="sub">Sorted by minutes. Types come from WAF play-by-play.</p>' + playerTable(T) + '</section>';
+    var plH = '<section class="dz-sec"><h2>Their players</h2><p class="sub">Sorted by minutes. Types come from coAIch play-by-play.</p>' + playerTable(T) + '</section>';
     var ff = '<section class="dz-sec"><h2>Team profile</h2><p class="sub">Per 100 possessions and rates, ' + esc(R.season || '') + '</p><div class="dz-tw"><table><thead><tr><th></th><th class="n">Offense</th><th class="n">Defense</th></tr></thead><tbody>' +
       [['Points per 100', 'pts_per_100'], ['Pace (poss.)', 'poss_per_game'], ['eFG%', 'efg'], ['Turnover %', 'tov_pct'], ['Off. rebound %', 'oreb_pct'], ['FT rate', 'ft_rate'], ['3PT rate', 'three_rate'], ['3PT%', 'three_pct']]
         .map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n">' + f1(o[r[1]]) + '</td><td class="n">' + f1(d[r[1]]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +

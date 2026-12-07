@@ -1,5 +1,5 @@
 /* WAF connect page: the OAuth approval step for ChatGPT plugins and Claude connectors.
-   The WAF server sends the coach here with a sealed request in the URL hash (#req=...&app=...).
+   The coAIch server sends the coach here with a sealed request in the URL hash (#req=...&app=...).
    The coach enters their pass key; the server checks it and returns where to send the browser next. */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   var form = document.getElementById('connect-form'), input = document.getElementById('key-input');
   var msg = document.getElementById('connect-msg'), btn = document.getElementById('connect-btn');
 
-  if (app) document.getElementById('c-lede').textContent = 'Enter your pass key to connect WAF to ' + app + '. It can then use WAF\'s college database and save reports to your Hub.';
+  if (app) document.getElementById('c-lede').textContent = 'Enter your pass key to connect coAIch to ' + app + '. It can then use coAIch\'s college database and save reports to your Hub.';
   if (!req) { msg.textContent = 'This page opens from your AI app when you connect WAF. Start again from there.'; btn.disabled = true; }
   try { var saved = localStorage.getItem('waf_key'); if (saved) input.value = saved; } catch (e) { /* ignore */ }
 

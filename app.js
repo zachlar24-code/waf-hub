@@ -7,7 +7,7 @@
   var THEME = 'waf_theme';
   var DRAFT = 'waf_note_draft';
   var root = document.documentElement;
-  var WAF = window.WAF || { api: '', buy: {} };
+  var coAIch = window.WAF || { api: '', buy: {} };
   var md = window.WAFmd;
 
   /* ---------- storage ---------- */
@@ -254,7 +254,7 @@
     $('#boot').hidden = true;
     $('#app').hidden = true;
     $('#signed-out').hidden = false;
-    document.title = "Coach's Hub | WAF Basketball Analytics";
+    document.title = "Coach's Hub | coAIch";
     var msg = $('#signin-msg');
     msg.className = 'msg err';
     msg.textContent = message || '';
@@ -638,20 +638,20 @@
           '<ol class="how">' +
             '<li>In Claude, open <b>Settings</b>, then <b>Connectors</b>.</li>' +
             '<li>Choose <b>Add custom connector</b>.</li>' +
-            '<li>Name it <b>WAF</b> and paste this URL:</li>' +
+            '<li>Name it <b>coAIch</b> and paste this URL:</li>' +
           '</ol>' +
           (c.mcp_url
             ? '<div class="copy-field"><label class="sr-only" for="mcp-url">Connector URL</label><input class="input" id="mcp-url" readonly value="' + esc(c.mcp_url) + '">' +
               '<button class="btn" type="button" data-copy="mcp">' + icon('i-copy') + 'Copy</button></div>'
             : '<p class="msg err">The connector URL is not ready yet. Check back soon.</p>') +
-          '<ol class="how" start="4"><li>Start a new chat and turn on WAF from the tools menu. Then ask:</li></ol>' +
+          '<ol class="how" start="4"><li>Start a new chat and turn on coAIch from the tools menu. Then ask:</li></ol>' +
           '<span class="say">' + esc(KINDS.report.say(nextOpp() || 'our next opponent')) + '</span>' +
         '</div></section>' +
         '<section class="panel" aria-labelledby="c-gpt"><div class="panel-head"><h2 id="c-gpt">ChatGPT</h2></div><div class="panel-pad">' +
           '<ol class="how">' +
-            '<li>Open the WAF GPT.</li>' +
+            '<li>Open the coAIch GPT.</li>' +
           '</ol>' +
-          (gpt ? '<div><a class="btn btn-primary" href="' + esc(gpt) + '" target="_blank" rel="noopener">Open the WAF GPT ' + icon('i-ext') + '</a></div>'
+          (gpt ? '<div><a class="btn btn-primary" href="' + esc(gpt) + '" target="_blank" rel="noopener">Open the coAIch GPT ' + icon('i-ext') + '</a></div>'
                : '<p class="msg err">The GPT link is not ready yet. Check back soon.</p>') +
           '<ol class="how" start="2"><li>When it asks for your pass key, paste it:</li></ol>' +
           '<div class="copy-field"><label class="sr-only" for="key-show">Your pass key</label><input class="input" id="key-show" readonly value="' + esc(masked) + '" data-masked="1">' +

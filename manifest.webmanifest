@@ -1,6 +1,6 @@
 ﻿{
-  "name": "WAF Coach's Hub",
-  "short_name": "WAF Hub",
+  "name": "coAIch",
+  "short_name": "coAIch",
   "description": "Your scouting reports, game plans and practice plans, saved by your AI.",
   "start_url": "./",
   "scope": "./",

@@ -3,7 +3,7 @@
    numbers, then Save sends them to /waf/stats, where the Game dashboard and the coach's AI read them. */
 (function () {
   'use strict';
-  var WAF = window.WAF || {}, I = window.WAFImport, root = document.documentElement;
+  var coAIch = window.WAF || {}, I = window.WAFImport, root = document.documentElement;
   var API = String(WAF.api || '').replace(/\/+$/, '');
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -21,27 +21,27 @@
 
   var P = {}, SAVED = [], DRAFT = null, BUSY = '';
   var SHOW = ['num', 'name', 'gp', 'pts', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'or', 'dr', 'reb', 'ast', 'stl', 'blk', 'to', 'pf'];
-  var CLAUDE_PROMPT = 'Read the attached stat sheet (scorebook page, box score or export) and save it with the WAF save_stats tool. Copy the numbers exactly; leave out anything you cannot read and tell me what it was. Ask me which team is mine if the sheet does not say.';
+  var CLAUDE_PROMPT = 'Read the attached stat sheet (scorebook page, box score or export) and save it with the coAIch save_stats tool. Copy the numbers exactly; leave out anything you cannot read and tell me what it was. Ask me which team is mine if the sheet does not say.';
 
   /* ---------- page ---------- */
   function render() {
     var r = $('#st-root');
     if (!key()) { r.innerHTML = '<section class="dz-sec dz-narrow"><h2>Open your Hub first</h2><p class="sub">This page uses your season pass key.</p><a class="btn btn-primary" href="index.html">Go to your Hub</a></section>'; return; }
     r.innerHTML =
-      '<div class="dz-head"><div><h1>Your stats</h1><div class="dz-meta">Box scores and season stats for teams WAF has no play-by-play for. Your Game dashboard and your AI use them.</div></div></div>' +
+      '<div class="dz-head"><div><h1>Your stats</h1><div class="dz-meta">Box scores and season stats for teams coAIch has no play-by-play for. Your Game dashboard and your AI use them.</div></div></div>' +
       (DRAFT ? draftHTML() : addHTML()) + savedHTML();
   }
   function addHTML() {
     return '<section class="dz-sec"><h2>Add stats</h2><div class="st-ways">' +
       '<label class="st-way"><input type="file" class="sr-only" data-file accept=".xlsx,.csv,.tsv,.txt,text/csv">' + icon('i-up') + '<b>Upload a spreadsheet</b><span>Excel (.xlsx) or CSV: a MaxPreps, GameChanger or Hudl stats export, or your own sheet. Season totals, one game, or a play-by-play export.</span></label>' +
-      '<div class="st-way st-way-static">' + icon('i-cam') + '<b>Photo, PDF or anything else</b><span>Scorebook pages, printed box scores, PDFs: attach it in your Claude or ChatGPT with WAF connected and paste the ask. It reads the numbers, checks anything unclear with you, and saves them here.</span><div class="st-ask"><button type="button" class="btn btn-sm" data-copy-prompt>' + icon('i-copy') + 'Copy the ask</button><button type="button" class="btn btn-sm" data-copy-prompt data-open="claude">Open Claude</button><button type="button" class="btn btn-sm" data-copy-prompt data-open="chatgpt">Open ChatGPT</button></div></div>' +
+      '<div class="st-way st-way-static">' + icon('i-cam') + '<b>Photo, PDF or anything else</b><span>Scorebook pages, printed box scores, PDFs: attach it in your Claude or ChatGPT with coAIch connected and paste the ask. It reads the numbers, checks anything unclear with you, and saves them here.</span><div class="st-ask"><button type="button" class="btn btn-sm" data-copy-prompt>' + icon('i-copy') + 'Copy the ask</button><button type="button" class="btn btn-sm" data-copy-prompt data-open="claude">Open Claude</button><button type="button" class="btn btn-sm" data-copy-prompt data-open="chatgpt">Open ChatGPT</button></div></div>' +
       '</div>' + (BUSY ? '<p class="dz-small dz-mt" role="status">' + esc(BUSY) + '</p>' : '') + '</section>';
   }
 
   /* ---------- the draft: check it, name it, save it ---------- */
   function draftHTML() {
     var d = DRAFT, teams = d.sheets;
-    var head = '<section class="dz-sec"><h2>Check before saving</h2><p class="sub">' + esc(d.note || 'Fix any number that looks wrong: tap a cell. Columns WAF did not recognize are skipped unless you pick what they are.') + '</p>';
+    var head = '<section class="dz-sec"><h2>Check before saving</h2><p class="sub">' + esc(d.note || 'Fix any number that looks wrong: tap a cell. Columns coAIch did not recognize are skipped unless you pick what they are.') + '</p>';
     var body = teams.map(function (s, i) {
       var opts = function (v, list) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); };
       return '<div class="st-sheet" data-sheet="' + i + '"><div class="dz-fields">' +

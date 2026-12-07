@@ -144,7 +144,7 @@
     if (meta.women) tabs.forEach(function (t) { t.markdown = she(t.markdown); });
     return {
       kind: 'report', title: team + ' scouting report', subtitle: (meta.games || 1) + ' game' + (meta.games === 1 ? '' : 's') + ' of film, ' + off.possessions + ' possessions',
-      sources: 'Possessions tagged in the WAF Film Room' + (meta.hudl ? ' and imported from Hudl breakdowns' : '') + '. Written by WAF rules from the numbers; no AI.', tabs: tabs
+      sources: 'Possessions tagged in the coAIch Film Room' + (meta.hudl ? ' and imported from Hudl breakdowns' : '') + '. Written by coAIch rules from the numbers; no AI.', tabs: tabs
     };
   }
 

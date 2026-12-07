@@ -14,7 +14,7 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         form.hidden = true; msg.textContent = '';
-        if (j && j.ok) { h.textContent = "You're unsubscribed"; lede.textContent = "You won't get any more emails from WAF Basketball Analytics."; }
+        if (j && j.ok) { h.textContent = "You're unsubscribed"; lede.textContent = "You won't get any more emails from coAIch."; }
         else { h.textContent = 'Link not recognized'; lede.textContent = 'Reply to any of our emails with "stop" and we\'ll remove you.'; }
       })
       .catch(function () { btn.disabled = false; msg.textContent = 'Something went wrong. Try again, or reply "stop" to any of our emails.'; });

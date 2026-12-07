@@ -184,6 +184,7 @@ a:hover { text-decoration-thickness: 2px; }
   font: 800 13px/1 var(--font); font-stretch: 80%; letter-spacing: 0.02em;
 }
 .mark-name { font-weight: 700; font-stretch: 90%; font-size: 16px; }
+.mark-ai { color: var(--accent-text, var(--accent)); font-weight: 800; }
 .topbar .team {
   min-width: 0; display: flex; align-items: center; gap: 10px;
   padding-left: 14px; border-left: 1px solid var(--line);

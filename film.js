@@ -3,7 +3,7 @@
    with fixed rules: no AI anywhere, so it costs nothing per game and works for coaches with no AI account. */
 (function () {
   'use strict';
-  var WAF = window.WAF || {}, SC = window.WAFScout, MD = window.WAFmd, I = window.WAFImport, root = document.documentElement;
+  var coAIch = window.WAF || {}, SC = window.WAFScout, MD = window.WAFmd, I = window.WAFImport, root = document.documentElement;
   var API = String(WAF.api || '').replace(/\/+$/, '');
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -48,11 +48,11 @@
     if (VIEW === 'scout' && SCOUT) { r.innerHTML = scoutHTML(); return; }
     var teams = teamList();
     r.innerHTML =
-      '<div class="dz-head"><div><h1>Film Room</h1><div class="dz-meta">Tag your game film with one key per possession, or import a Hudl breakdown. WAF adds it up and writes the scout. Your video stays on this computer.</div></div></div>' +
+      '<div class="dz-head"><div><h1>Film Room</h1><div class="dz-meta">Tag your game film with one key per possession, or import a Hudl breakdown. coAIch adds it up and writes the scout. Your video stays on this computer.</div></div></div>' +
       '<section class="dz-sec"><h2>Add a game</h2><div class="st-ways fr-ways">' +
         '<button type="button" class="st-way" data-new>' + icon('i-film') + '<b>Tag a game</b><span>Load the video file from your computer (Hudl, GameChanger or phone video you downloaded). Press one key per possession while it plays.</span></button>' +
         '<label class="st-way"><input type="file" class="sr-only" data-hudl accept=".xlsx,.csv,.tsv,.txt,text/csv">' + icon('i-up') + '<b>Import a Hudl breakdown</b><span>In Hudl, export the breakdown data (Excel or CSV) for a game that is already tagged. Every possession comes in at once.</span></label>' +
-        '<div class="st-way st-way-static">' + icon('i-report') + '<b>Write a scout</b><span>Pick a team you have film on. WAF writes the keys, play types, player cards and shot chart from your tags.</span>' +
+        '<div class="st-way st-way-static">' + icon('i-report') + '<b>Write a scout</b><span>Pick a team you have film on. coAIch writes the keys, play types, player cards and shot chart from your tags.</span>' +
           (teams.length ? '<div class="fr-row"><select class="fr-select" data-scout-team aria-label="Team to scout">' + teams.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select><button type="button" class="btn btn-sm btn-primary" data-scout>Write it</button></div>' : '<span class="dz-small">Save a game first.</span>') +
         '</div></div></section>' + listHTML();
   }
@@ -317,7 +317,7 @@
     a.forEach(function (t) { plays[t.pt] = (plays[t.pt] || 0) + 1; });
     var hasSide = H.map.indexOf('side') >= 0;
     return '<div class="dz-head"><div><h1><button type="button" class="btn btn-ghost btn-icon" data-back aria-label="Back">' + icon('i-back') + '</button>Hudl breakdown</h1><div class="dz-meta">' + esc(H.name) + '</div></div></div>' +
-      '<section class="dz-sec"><h2>Check the columns</h2><p class="sub">WAF matched the columns it recognized. Fix any that are wrong; the numbers below update.</p><div class="fr-map">' +
+      '<section class="dz-sec"><h2>Check the columns</h2><p class="sub">coAIch matched the columns it recognized. Fix any that are wrong; the numbers below update.</p><div class="fr-map">' +
       H.rows[H.h].map(function (hd, i) { return '<label class="dz-field"><span>' + esc(hd || 'Column ' + (i + 1)) + '</span><select data-map="' + i + '"><option value="">Skip</option>' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (H.map[i] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></label>'; }).join('') +
       '</div></section>' +
       '<section class="dz-sec dz-mt"><h2>' + H.tags.length + ' possessions read</h2><p class="sub">' + (hasSide ? a.length + ' with the first team on offense, ' + b + ' with the other team.' : 'No offense/defense column, so every row counts as the team below on offense.') +
@@ -348,7 +348,7 @@
   }
   function same(a, b) { return String(a || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(b || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function scoutHTML() {
-    var S = SCOUT, head = '<div class="dz-head"><div><h1><button type="button" class="btn btn-ghost btn-icon" data-back aria-label="Back">' + icon('i-back') + '</button>' + esc(S.team) + ' scout</h1><div class="dz-meta">' + (S.report ? esc(S.report.subtitle) + '. Written by WAF from your tags, no AI.' : '') + '</div></div>' +
+    var S = SCOUT, head = '<div class="dz-head"><div><h1><button type="button" class="btn btn-ghost btn-icon" data-back aria-label="Back">' + icon('i-back') + '</button>' + esc(S.team) + ' scout</h1><div class="dz-meta">' + (S.report ? esc(S.report.subtitle) + '. Written by coAIch from your tags, no AI.' : '') + '</div></div>' +
       (S.report ? '<div class="fr-head-acts"><button type="button" class="btn btn-primary" data-scout-save>' + (S.savedUrl ? 'Saved' : 'Save to my Hub') + '</button>' + (S.savedUrl ? '<a class="btn" href="' + esc(S.savedUrl) + '">Open it</a>' : '') + '</div>' : '') + '</div>';
     if (S.busy) return head + '<div class="dz-loading" role="status"><div class="sk sk-h"></div><div class="sk"></div><div class="sk sk-tall"></div></div>';
     if (S.err) return head + '<p class="dz-small">' + esc(S.err) + '</p>';
