@@ -60,9 +60,28 @@
       fetch(String(WAF.api).replace(/\/+$/, '') + '/profile', { headers: { 'x-waf-key': key, Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { setupForm((j && j.profile) || {}); }, function () { setupForm({}); });
       return;
     }
-    var rate = function (ft, p3) { var o = {}; if (+ft) o.ft = +ft / 100; if (+p3) o.p3 = +p3 / 100; return Object.keys(o).length ? o : null; };
-    start({ manual: true, built: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), level: m.level, g: m.level === 'college_women' ? 'womens' : 'mens', upcoming: [],
-      us: { name: m.us, rates: rate(m.our_ft, m.our_3p) }, them: { name: m.them, rates: rate(m.their_ft, m.their_3p) }, league: {} });
+    var started = false, go = function (rows) {
+      var us = side(m.us, m.our_ft, m.our_3p, rows), th = side(m.them, m.their_ft, m.their_3p, rows);
+      if (started) { D.us = us; D.them = th; return render(); }
+      started = true;
+      start({ manual: true, built: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), level: m.level, noShotClock: m.level === 'high_school' && m.sc === 'none', g: m.level === 'college_women' ? 'womens' : 'mens', upcoming: [], us: us, them: th, league: {} });
+    };
+    var cached = JSON.parse(lsGet(STATS) || '[]');
+    go(cached);
+    fetch(String(WAF.api).replace(/\/+$/, '') + '/stats?full=1', { headers: { 'x-waf-key': (lsGet(KEY) || '').trim(), Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.stats) return; var s = JSON.stringify(j.stats); if (s !== JSON.stringify(cached)) { lsSet(STATS, s); go(j.stats); } }, function () { /* offline: the cached copy stands */ });
+  }
+  // one side of a manual game: what the coach typed wins; otherwise their saved box scores (Your stats page)
+  var STATS = 'waf_dash_stats';
+  function side(name, ft, p3, rows) {
+    var a = window.WAFImport && rows.length ? WAFImport.aggregate(rows, name) : null, T = (a && a.totals) || {}, r = {}, src = [];
+    if (+ft) { r.ft = +ft / 100; src.push('FT% you entered'); } else if ((T.fta || 0) >= 20) r.ft = T.ftm / T.fta;
+    if (+p3) { r.p3 = +p3 / 100; src.push('3PT% you entered'); } else if ((T.tpa || 0) >= 20) r.p3 = T.tpm / T.tpa;
+    var f2a = (T.fga || 0) - (T.tpa || 0); if (f2a >= 40) r.p2 = ((T.fgm || 0) - (T.tpm || 0)) / f2a;
+    var ps = a ? a.players.filter(function (p) { return (p.fta || 0) >= 8; }).map(function (p) { return { num: p.num || '', name: p.name || '', ft: Math.round((100 * p.ftm) / p.fta) }; }).sort(function (x, y) { return x.ft - y.ft; }) : [];
+    if (ps.length) r.ftShooters = ps;
+    if (a) src.push(a.from + ' saved');
+    return { name: name, rates: Object.keys(r).length ? r : null, stats: a, src: src.join(', ') };
   }
   function setupForm(p, cur) {
     cur = cur || JSON.parse(lsGet(MAN) || 'null') || {};
@@ -72,7 +91,8 @@
     $('#dz-root').innerHTML = '<section class="dz-sec dz-setup"><h2>Set up tonight\'s game</h2><p class="sub">Your team is not in WAF\'s college database, so tonight runs on your numbers and what you chart. Every tap in Game mode is saved with the clock and score, and becomes your own play-by-play.</p>' +
       '<form id="setup"><div class="dz-fields">' + f('us', 'Your team', cur.us || p.team_name) + f('them', 'Opponent', cur.them || p.next_opponent) +
       '<label class="dz-field"><span>Level</span><select name="level">' + [['high_school', 'High school'], ['college_men', 'College men'], ['college_women', 'College women']].map(function (o) { return '<option value="' + o[0] + '"' + (lv === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
-      '<p class="dz-small dz-mt">Season shooting, from MaxPreps, GameChanger or your own book. Optional, but late-game calls are much better with them.</p><div class="dz-fields">' +
+      (lv === 'high_school' ? '<div class="dz-fields dz-mt"><label class="dz-field"><span>Shot clock</span><select name="sc"><option value="35"' + (cur.sc !== 'none' ? ' selected' : '') + '>35 seconds</option><option value="none"' + (cur.sc === 'none' ? ' selected' : '') + '>None</option></select></label></div>' : '') +
+      '<p class="dz-small dz-mt">Season shooting. Leave these blank if you saved box scores on <a href="stats.html">Your stats</a>: WAF adds them up. Optional, but late-game calls are much better with numbers.</p><div class="dz-fields">' +
       f('our_ft', 'Our FT%', cur.our_ft, 'e.g. 64') + f('our_3p', 'Our 3PT%', cur.our_3p, 'e.g. 31') + f('their_ft', 'Their FT%', cur.their_ft, 'e.g. 60') + f('their_3p', 'Their 3PT%', cur.their_3p, 'e.g. 29') + '</div>' +
       '<div class="dz-box-bar"><button class="btn btn-primary" type="submit">Start</button></div></form></section>';
   }
@@ -101,7 +121,19 @@
     btn.disabled = true;
     fetch(String(WAF.api).replace(/\/+$/, '') + '/hub', { method: 'POST', headers: { 'x-waf-key': key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ kind: 'note', title: m.title, data: { title: m.title, tabs: m.tabs } }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
-      .then(function (j) { toast('Saved to your Hub'); btn.disabled = false; G.saved = j.id; saveGame(); }, function (e) { btn.disabled = false; toast((e && e.error) || 'Could not save. It stays on this device; try again with signal.'); });
+      .then(function (j) { toast('Saved to your Hub'); btn.disabled = false; G.saved = j.id; saveGame(); if (D.manual) saveChartStats(key); }, function (e) { btn.disabled = false; toast((e && e.error) || 'Could not save. It stays on this device; try again with signal.'); });
+  }
+  // the charted game as two box scores (team lines), so the next game's numbers include it
+  function saveChartStats(key) {
+    var U = teamName(D.us, 'Us'), T = teamName(D.them, 'Them'), url = String(WAF.api).replace(/\/+$/, '') + '/stats';
+    var one = function (sd, team, opp, pts) {
+      var b = boxFor(sd); b.name = 'Team'; delete b.player; b.pts = pts;
+      var evs = G.log.filter(function (e) { return e.sd === sd && e.t === 'stat'; }).map(function (e) { return { t: 'stat', sd: sd, k: e.k, per: e.per, clock: e.clock, score: e.score }; });
+      return fetch(url, { method: 'POST', headers: { 'x-waf-key': key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ kind: 'game', side: sd === 'us' ? 'us' : 'opp', team: team, opponent: opp, game_date: D.day, source: 'charted', level: D.level, final: [G.us, G.th], players: [b], events: evs }) }).then(function (r) { return r.json(); });
+    };
+    // saving again replaces the earlier copy of this game
+    (G.statIds || []).forEach(function (id) { if (id) fetch(url + '/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-waf-key': key } }); });
+    Promise.all([one('us', U, T, G.us), one('th', T, U, G.th)]).then(function (r) { G.statIds = r.map(function (x) { return x.id; }); saveGame(); }, function () { /* the Hub note is saved; box scores can be added on Your stats */ });
   }
   function renderSignedOut(msg) {
     $('#dz-root').innerHTML = '<section class="dz-sec dz-narrow"><h2>Open your Hub first</h2><p class="sub">' + esc(msg || 'The dashboard uses your season pass key.') + '</p><a class="btn btn-primary" href="index.html">Go to your Hub</a></section>';
@@ -109,7 +141,7 @@
 
   function start(j) {
     D = j;
-    var gk = GAME + ':' + [D.us && D.us.id, D.them && D.them.id, D.day].join('|');
+    var gk = GAME + ':' + [D.us && (D.us.id || D.us.name), D.them && (D.them.id || D.them.name), D.day].join('|');
     G = JSON.parse(lsGet(gk) || 'null') || newGame();
     G.key = gk;
     var f = $('#fresh');
@@ -120,7 +152,7 @@
   }
   function newGame() {
     var w = D.level !== 'college_men';
-    return { us: 0, th: 0, per: w ? 'Q1' : '1H', clock: D.level === 'high_school' ? '8:00' : w ? '10:00' : '20:00', sc: 30, ball: 'us', fu: 0, ft: 0, box: { us: {}, th: {} }, log: [] };
+    return { us: 0, th: 0, per: w ? 'Q1' : '1H', clock: D.level === 'high_school' ? '8:00' : w ? '10:00' : '20:00', sc: D.noShotClock ? 'none' : D.level === 'high_school' ? 35 : 30, ball: 'us', fu: 0, ft: 0, box: { us: {}, th: {} }, log: [] };
   }
   function saveGame() { lsSet(G.key, JSON.stringify(G)); }
 
@@ -245,7 +277,7 @@
     if (late && s <= 40 && m === -3 && us) L.push('down3_last');
     if (late && s <= 240 && m < 0 && (m <= -4 || !us)) L.push('trailing_late');
     if (late && s <= 240 && m > 0) L.push('leading_late');
-    if (us && s >= 28 && s <= 60) L.push('two_for_one');
+    if (us && s >= 28 && s <= 60 && G.sc !== 'none') L.push('two_for_one');
     if (D.manual) return L;
     // tendencies that matter for the next possession
     if (late && s <= 60 && Math.abs(m) <= 3 && !us) L.push('last');
@@ -283,13 +315,17 @@
     var margin = G.us - G.th, sec = secs(G.clock), dflt = { up3_defense: 3, down2_last: -2, down3_last: -3, trailing_late: -6, leading_late: 4, two_for_one: 0 }[id];
     var fits = id === 'up3_defense' ? margin === 3 : id === 'down2_last' ? margin === -2 : id === 'down3_last' ? margin === -3 : id === 'trailing_late' ? margin < 0 : id === 'leading_late' ? margin > 0 : true;
     var m = fits ? margin : dflt, U = liveRates(D.us, 'us'), T = liveRates(D.them, 'th');
-    var a = E.analyze({ situation: id, margin: m, seconds: sec, shot_clock: +G.sc || 30, level: D.level, fouls: G.fu, period: G.per, our_ball: G.ball === 'us' }, U.r, T.r);
+    var a = E.analyze({ situation: id, margin: m, seconds: sec, shot_clock: G.sc === 'none' ? sec + 60 : (+G.sc || 30), level: D.level, fouls: G.fu, period: G.per, our_ball: G.ball === 'us' }, U.r, T.r);
     var generic = function (s) { return D.manual ? String(s).replace(/D-I averages/g, 'general averages') : s; };
     var o = { q: GAME_Q.filter(function (x) { return x[0] === id; })[0][1], call: generic(a.call), why: a.why.map(generic), nums: [] };
     // the engine plans the whole ending; the coach needs this possession first
     if (id === 'trailing_late' && G.ball === 'us') o.call = 'Score fast on this trip: rim attack or an open three, no clock burned. Then, when they have it: ' + lcFirst(o.call);
     if (id === 'leading_late' && G.ball === 'th') o.call = 'Get a stop without fouling a shooter; no open threes. With the ball back: ' + lcFirst(o.call);
     o.why.unshift(fits ? 'Scoreboard: ' + nowLine() + '.' : 'Scoreboard says ' + nowLine() + ', so this is the call for ' + (m > 0 ? 'up ' + m : 'down ' + -m) + ' with ' + G.clock + ' left, ahead of time.');
+    if (G.sc === 'none') {
+      o.call = o.call.replace(/a shot-clock violation is fine/, 'with no shot clock, hold it and make them foul you');
+      if (id === 'trailing_late') o.why.splice(1, 0, 'No shot clock: they can hold the ball, so fouling is how you get it back.');
+    }
     if (!lastPeriod() && id !== 'two_for_one') o.why.splice(1, 0, 'This is an end-of-game call; it is ' + G.per + ' now.');
     Object.keys(a.numbers || {}).slice(0, 6).forEach(function (k) { o.nums.push([k.replace(/_pct$/, ' %').replace(/_/g, ' '), a.numbers[k]]); });
     o.foot = 'Numbers: ' + generic(a.used.us) + (U.note ? ' + tonight (' + U.note + ')' : '') + ' for you, ' + generic(a.used.them) + (T.note ? ' + tonight (' + T.note + ')' : '') + ' for them.';
@@ -358,14 +394,21 @@
     var note = '';
     var first = up[0];
     if (first && !first.opp_id) note = '<div class="dz-note only-scout">' + icon('i-cal') + '<div><b>' + esc(fmtDay(first.date)) + ' ' + (first.home ? 'vs ' : 'at ') + esc(first.opp) + '</b> is not in WAF\'s database yet, so this shows the next game that is. Ask Claude about that game and it will use what you upload.</div></div>';
-    if (D.manual) return '<div class="dz-head"><div><h1>' + esc(D.us.name) + ' vs ' + esc(D.them.name) + '</h1><div class="dz-meta">' + (D.level === 'high_school' ? 'High school' : D.level === 'college_women' ? 'College women' : 'College men') + ' · ' + (D.us.rates || D.them.rates ? 'using the shooting numbers you entered' : 'no season numbers entered yet') + '</div></div><button type="button" class="btn" data-setup>Edit game setup</button></div>';
+    if (D.manual) return '<div class="dz-head"><div><h1>' + esc(D.us.name) + ' vs ' + esc(D.them.name) + '</h1><div class="dz-meta">' + (D.level === 'high_school' ? 'High school' : D.level === 'college_women' ? 'College women' : 'College men') + ' · ' + (D.us.src || D.them.src ? 'numbers: ' + esc([D.us.src && 'you (' + D.us.src + ')', D.them.src && 'them (' + D.them.src + ')'].filter(Boolean).join('; ')) : 'no season numbers yet: add box scores on Your stats') + (D.noShotClock ? ' · no shot clock' : '') + '</div></div><button type="button" class="btn" data-setup>Edit game setup</button></div>';
     return '<div class="dz-head"><div><h1>' + sw + title + '</h1><div class="dz-meta">' + meta + '</div></div>' +
       (up.length ? '<label class="dz-pick">Opponent<select id="opp">' + opts + '</select></label>' : '') + '</div>' + note;
   }
 
+  function playersHTML(s) {
+    var a = s.stats, T = a.totals, pct = function (m, x) { return x ? Math.round((100 * m) / x) + '%' : '–'; }, pg = function (v, g) { return v == null ? '–' : f1(v / (g || 1)); };
+    var rows = a.players.slice().sort(function (x, y) { return (y.pts || 0) / (y.gp || 1) - (x.pts || 0) / (x.gp || 1); });
+    return '<section class="dz-sec dz-mt20"><h2>' + esc(s.name) + '</h2><p class="sub">From ' + esc(a.from) + ' you saved. Team: FT ' + pct(T.ftm, T.fta) + ' · 3PT ' + pct(T.tpm, T.tpa) + ' · FG ' + pct(T.fgm, T.fga) + '</p><div class="st-scroll"><table class="dz-players"><thead><tr><th scope="col">Player</th><th scope="col">GP</th><th scope="col">PTS</th><th scope="col">3PT</th><th scope="col">FT</th><th scope="col">REB</th><th scope="col">TO</th></tr></thead><tbody>' +
+      rows.map(function (p) { var reb = p.reb != null ? p.reb : (p.or != null || p.dr != null ? (p.or || 0) + (p.dr || 0) : null); return '<tr><td>' + esc((p.num ? '#' + p.num + ' ' : '') + (p.name || '')) + '</td><td>' + (p.gp || '–') + '</td><td>' + pg(p.pts, p.gp) + '</td><td>' + (p.tpa ? p.tpm + '-' + p.tpa : '–') + '</td><td>' + (p.fta ? p.ftm + '-' + p.fta + ' (' + pct(p.ftm, p.fta) + ')' : '–') + '</td><td>' + pg(reb, p.gp) + '</td><td>' + pg(p.to, p.gp) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+  }
   function scoutHTML() {
     var T = D.them, U = D.us;
-    if (D.manual) return '<section class="dz-sec"><h2>Scouting comes from your charts</h2><p class="sub">There is no public play-by-play for this level, so WAF builds it from what you chart. Chart each game in Game mode and tap Save game to Hub. Then ask your AI things like: what did they run after timeouts in the games we charted? It adds up every saved chart. Box scores and film you upload to your AI count too.</p><div class="dz-box-bar"><button type="button" class="btn btn-primary" data-set-mode="game">Open Game mode</button><button type="button" class="btn" data-setup>Edit game setup</button></div></section>';
+    if (D.manual && (D.them.stats || D.us.stats)) return [D.them, D.us].filter(function (s) { return s.stats; }).map(playersHTML).join('') + '<p class="dz-small dz-mt20"><a href="stats.html">Add or fix box scores</a> · chart tonight in Game mode and it is added after you save.</p>';
+    if (D.manual) return '<section class="dz-sec"><h2>Scouting comes from your charts</h2><p class="sub">There is no public play-by-play for this level, so WAF builds it from what you chart. Chart each game in Game mode and tap Save game to Hub. Then ask your AI things like: what did they run after timeouts in the games we charted? It adds up every saved chart. Box scores and film you upload to your AI count too.</p><div class="dz-box-bar"><a class="btn" href="stats.html">Add box scores</a><button type="button" class="btn btn-primary" data-set-mode="game">Open Game mode</button><button type="button" class="btn" data-setup>Edit game setup</button></div></section>';
     if (!T) return '<section class="dz-sec"><h2>No upcoming opponent with data</h2><p class="sub">When your schedule shows a game against a team in WAF\'s database, it appears here.</p></section>';
     var K = keys(), R = T.report || {}, o = R.offense || {}, d = R.defense_opponents || {};
     var keysH = '<section class="dz-sec"><h2>Keys</h2><p class="sub">Straight from their box scores and play-by-play</p><ol class="dz-keys">' + K.map(function (k, i) { return '<li><span class="k">' + (i + 1) + '</span><div><strong>' + esc(k[0]) + '</strong><span>' + esc(k[1]) + '</span></div></li>'; }).join('') + '</ol></section>';
@@ -393,11 +436,11 @@
     var board = '<div class="dz-board">' + side('us', U, G.us, G.fu, G.ft) +
       '<div class="dz-mid"><label>Period<select data-g="per">' + pers.map(function (p) { return '<option' + (p === G.per ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label>' +
       '<label>Clock<input data-g="clock" value="' + esc(G.clock) + '" inputmode="numeric" autocomplete="off"></label>' +
-      '<label>Shot clock<input data-g="sc" value="' + esc(G.sc) + '" inputmode="numeric" autocomplete="off"></label>' +
+      (G.sc === 'none' ? '<label>Shot clock<input value="None" disabled></label>' : '<label>Shot clock<input data-g="sc" value="' + esc(G.sc) + '" inputmode="numeric" autocomplete="off"></label>') +
       '<div class="dz-ball" role="group" aria-label="Possession"><button type="button" data-ball="us" aria-pressed="' + (G.ball === 'us') + '">Our ball</button><button type="button" data-ball="th" aria-pressed="' + (G.ball === 'th') + '">Theirs</button></div></div>' +
       side('th', T, G.th, G.ft, G.fu) + '</div>';
     var rel = relevant(), ALL = GAME_Q.concat(SCOUT_Q), pick = function (ids) { return ids.map(function (id) { return ALL.filter(function (q) { return q[0] === id; })[0]; }).filter(Boolean); };
-    var rest = (D.manual ? GAME_Q : ALL).filter(function (q) { return rel.indexOf(q[0]) < 0; });
+    var rest = (D.manual ? GAME_Q : ALL).filter(function (q) { return !(G.sc === 'none' && q[0] === 'two_for_one'); }).filter(function (q) { return rel.indexOf(q[0]) < 0; });
     var qH = '<section class="dz-sec"><h2>Right now</h2><p class="sub dz-now">' + esc(nowLine()) + '</p>' +
       (rel.length ? '<div class="dz-qgroup"><p>Fits this moment</p>' + qButtons(pick(rel), 'game') + '</div>' : '<p class="dz-small">No end-of-game call fits yet. Late in the game, the right questions show up here and answer themselves.</p>') +
       '<div class="dz-ans" id="ans-game">' + ans.game + '</div><details class="dz-more"><summary>Other questions</summary><div class="dz-qgroup">' + qButtons(rest, 'game') + '</div></details>' + askBox('game') + '</section>';
@@ -410,7 +453,7 @@
   function render() {
     var mode = $('body').getAttribute('data-mode');
     $all('[data-set-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-mode') === mode)); });
-    $('#dz-root').innerHTML = headHTML() + (mode === 'game' ? gameHTML() : scoutHTML()) + (mode === 'scout' ? '<p class="dz-small dz-mt20">Rebuilt each morning from official box scores and play-by-play. <button type="button" class="btn btn-ghost btn-sm" data-refresh>' + icon('i-refresh') + 'Update now</button></p>' : '');
+    $('#dz-root').innerHTML = headHTML() + (mode === 'game' ? gameHTML() : scoutHTML()) + (mode === 'scout' && !D.manual ? '<p class="dz-small dz-mt20">Rebuilt each morning from official box scores and play-by-play. <button type="button" class="btn btn-ghost btn-sm" data-refresh>' + icon('i-refresh') + 'Update now</button></p>' : '');
     paint();
   }
   function paint() {
