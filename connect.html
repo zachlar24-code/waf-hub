@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://jgtkawvydhrxjtpvqqfg.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Connect WAF | WAF Basketball Analytics</title>
+  <meta name="theme-color" content="#121315">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="connect.js" defer></script>
+</head>
+<body data-page="connect">
+  <header class="topbar">
+    <a class="mark" href="./"><span class="mark-glyph" aria-hidden="true">WAF</span><span class="mark-name">WAF Basketball Analytics</span></a>
+  </header>
+  <main id="main" class="out-wrap">
+    <section class="out-intro" aria-labelledby="c-h">
+      <h1 id="c-h">Connect WAF</h1>
+      <p class="lede" id="c-lede">Enter your pass key to connect WAF to your AI app. It can then use WAF's college database and save reports to your Hub.</p>
+
+      <form class="signin" id="connect-form" novalidate>
+        <label class="field" for="key-input"><span>Pass key</span></label>
+        <div class="signin-row">
+          <input class="input input-key" id="key-input" name="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key from your email" required>
+          <button class="btn btn-primary" type="submit" id="connect-btn">Connect</button>
+        </div>
+        <p class="msg" id="connect-msg" role="alert"></p>
+      </form>
+
+      <div class="lost">
+        <button class="btn-link" type="button" id="lost-toggle" aria-expanded="false" aria-controls="lost-form">Email me my key</button>
+        <div id="lost-form" hidden>
+          <form id="email-form" novalidate>
+            <label class="field" for="email-input"><span>Email you bought the pass with</span></label>
+            <div class="signin-row">
+              <input class="input" id="email-input" type="email" autocomplete="email" placeholder="coach@school.edu" required>
+              <button class="btn" type="submit">Send key</button>
+            </div>
+            <p class="msg" id="email-msg" role="status"></p>
+          </form>
+        </div>
+      </div>
+
+      <p class="muted">No pass yet? Passes are sold at the <a href="./">Coach's Hub</a>. Your key is checked by WAF and is never shared with the AI app; the app gets a sign-in that ends when your pass does.</p>
+    </section>
+  </main>
+</body>
+</html>
