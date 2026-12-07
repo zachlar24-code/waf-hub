@@ -1,0 +1,167 @@
+/* Game dashboard (dash.html): the next opponent's scout sheet and a bench-side Game mode.
+   Builds on style.css tokens; one muted gold accent, numbers in tabular figures. */
+.dz { max-width: 1280px; margin: 0 auto; padding: 20px clamp(14px, 3vw, 32px) 96px; }
+.dz-top { position: sticky; top: 0; z-index: 20; }
+.dz-fresh { color: var(--faint); font-size: 13px; white-space: nowrap; }
+.dz-fresh.is-off { color: var(--danger); }
+.num, .dz table td.n, .dz-score, .dz-bar-val { font-variant-numeric: tabular-nums; }
+::selection { background: var(--accent-wash); color: var(--text); }
+
+.dz-modes { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--rail); }
+.dz-mode { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 14px/1 var(--font); cursor: pointer; transition: background .18s, color .18s; }
+.dz-mode:hover { color: var(--text); }
+.dz-mode[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.dz-mode .icon { width: 16px; height: 16px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* header: who and when */
+.dz-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: end; padding: 6px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.dz-head h1 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); font-stretch: 88%; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dz-swatch { width: 14px; height: 30px; border-radius: 3px; flex: none; }
+.dz-meta { color: var(--muted); margin-top: 6px; font-size: 15px; }
+.dz-meta b { color: var(--text); font-weight: 600; }
+.dz-pick { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--faint); }
+.dz-pick select { min-height: 40px; min-width: 240px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--input); color: var(--text); font: 500 15px var(--font); }
+.dz-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); background: var(--raised); border-radius: var(--r); color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.dz-note b { color: var(--text); }
+
+/* layout */
+.dz-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dz-col { display: grid; gap: 20px; min-width: 0; }
+.dz-sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; min-width: 0; }
+.dz-sec > h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+.dz-sec > .sub { color: var(--faint); font-size: 13px; margin-bottom: 14px; }
+
+/* keys */
+.dz-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.dz-keys li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
+.dz-keys li:first-child { border-top: 0; padding-top: 2px; }
+.dz-keys .k { color: var(--accent-text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.dz-keys strong { display: block; font-weight: 650; }
+.dz-keys span { color: var(--muted); font-size: 14px; }
+
+/* tables */
+.dz-tw { overflow-x: auto; margin: 0 -4px; }
+.dz table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dz th { text-align: left; font-weight: 600; color: var(--faint); font-size: 12px; padding: 6px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dz th.n, .dz td.n { text-align: right; }
+.dz td { padding: 8px 6px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.dz tr:last-child td { border-bottom: 0; }
+.dz td .pt { display: block; color: var(--faint); font-size: 12px; }
+.dz .jr { color: var(--faint); margin-right: 4px; }
+
+/* comparison bars: team value with a league tick */
+.dz-sit { display: grid; gap: 14px; }
+.dz-sit-row { display: grid; gap: 6px; }
+.dz-sit-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.dz-sit-top b { font-weight: 650; }
+.dz-sit-top small { color: var(--faint); font-size: 12px; }
+.dz-bar { position: relative; height: 10px; border-radius: 0 4px 4px 0; background: var(--rail); }
+.dz-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--accent); }
+.dz-bar u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); text-decoration: none; }
+.dz-bar-cap { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.dz-bar-val { color: var(--text); font-weight: 650; }
+.dz-who { color: var(--muted); font-size: 13px; }
+.dz-who b { color: var(--text); font-weight: 600; }
+.dz-gone { opacity: .55; }
+.dz-small { color: var(--faint); font-size: 12px; }
+
+/* questions and answers */
+.dz-qs { display: flex; flex-wrap: wrap; gap: 8px; }
+.dz-q { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--raised); color: var(--text); font: 550 14px var(--font); cursor: pointer; transition: border-color .15s, background .15s; }
+.dz-q:hover { border-color: var(--faint); background: var(--hover); }
+.dz-q[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-text); }
+.dz-qgroup + .dz-qgroup { margin-top: 12px; }
+.dz-qgroup > p { font-size: 12px; color: var(--faint); margin-bottom: 6px; }
+.dz-ans { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--raised); padding: 16px 18px; animation: dzIn .2s ease-out; }
+.dz-ans:empty { display: none; }
+@keyframes dzIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.dz-call { font-size: 1.2rem; font-weight: 750; line-height: 1.3; letter-spacing: -0.01em; }
+.dz-ans ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
+.dz-ans .dz-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--faint); }
+.dz-ans .dz-nums b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.dz-ans-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.dz-ans-foot small { color: var(--faint); font-size: 12px; max-width: 46ch; }
+.dz-ask { display: flex; gap: 8px; margin-top: 14px; }
+.dz-ask input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--input); color: var(--text); font: 15px var(--font); }
+
+/* game mode */
+.dz-board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+.dz-side { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.dz-side + .dz-mid + .dz-side { text-align: right; }
+.dz-side h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.dz-side:last-child h2 { justify-content: flex-end; }
+.dz-score { font-size: clamp(3rem, 10vw, 5.25rem); font-weight: 800; font-stretch: 80%; line-height: .9; letter-spacing: -0.03em; }
+.dz-pts { display: flex; gap: 6px; flex-wrap: wrap; }
+.dz-side:last-child .dz-pts { justify-content: flex-end; }
+.dz-tap { min-width: 48px; min-height: 44px; border-radius: var(--r); border: 1px solid var(--line); background: var(--raised); color: var(--text); font: 700 16px var(--font); cursor: pointer; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.dz-tap:hover { background: var(--hover); }
+.dz-tap:active { background: var(--accent-wash); border-color: var(--accent); }
+.dz-tap.minus { color: var(--muted); font-weight: 600; }
+.dz-fouls { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.dz-side:last-child .dz-fouls { justify-content: flex-end; }
+.dz-fouls .dz-tap { min-width: 36px; min-height: 32px; font-size: 14px; }
+.dz-bonus { color: var(--accent-text); font-weight: 650; }
+.dz-mid { border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--rail); padding: 14px; display: grid; gap: 8px; align-content: center; justify-items: center; min-width: 148px; }
+.dz-mid label { font-size: 12px; color: var(--faint); display: grid; gap: 3px; text-align: center; }
+.dz-mid input, .dz-mid select { width: 108px; min-height: 40px; text-align: center; border-radius: var(--r); border: 1px solid var(--line); background: var(--input); color: var(--text); font: 700 18px var(--font); font-variant-numeric: tabular-nums; }
+.dz-ball { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.dz-ball button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 12px var(--font); cursor: pointer; }
+.dz-ball button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+.dz-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dz-box-side h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.dz-box-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dz-stat { min-height: 52px; border-radius: var(--r); border: 1px solid var(--line); background: var(--raised); color: var(--text); cursor: pointer; display: grid; place-items: center; gap: 0; padding: 4px; font: 600 12px var(--font); touch-action: manipulation; }
+.dz-stat b { font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.dz-stat:hover { background: var(--hover); }
+.dz-stat:active { border-color: var(--accent); background: var(--accent-wash); }
+.dz-stat.make b { color: var(--accent-text); }
+.dz-box-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.dz-read { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.dz-read div { border: 1px solid var(--line-soft); border-radius: var(--r); padding: 10px 12px; }
+.dz-read small { display: block; color: var(--faint); font-size: 12px; }
+.dz-read b { font-variant-numeric: tabular-nums; }
+
+/* loading */
+.dz-loading { display: grid; gap: 14px; }
+.sk { height: 120px; border-radius: var(--r-lg); background: linear-gradient(90deg, var(--surface), var(--raised), var(--surface)); background-size: 200% 100%; animation: sk 1.4s linear infinite; }
+.sk-h { height: 54px; width: 55%; }
+.sk-tall { height: 280px; }
+@keyframes sk { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk, .dz-ans { animation: none; } }
+
+[data-mode="scout"] .only-game, [data-mode="game"] .only-scout { display: none !important; }
+
+@media (max-width: 960px) {
+  .dz-grid { grid-template-columns: minmax(0, 1fr); }
+  .dz-head { grid-template-columns: minmax(0, 1fr); }
+  .dz-pick select { min-width: 0; width: 100%; }
+}
+@media (max-width: 640px) {
+  .dz { padding-top: 12px; }
+  .dz-top .mark-name, .dz-fresh { display: none; }
+  .dz-mode { padding: 0 11px; }
+  .dz-board { grid-template-columns: 1fr 1fr; }
+  .dz-mid { grid-column: 1 / -1; grid-row: 2; border: 0; border-top: 1px solid var(--line); grid-template-columns: repeat(4, auto); justify-content: center; min-width: 0; }
+  .dz-mid input, .dz-mid select { width: 74px; font-size: 16px; }
+  .dz-box { grid-template-columns: 1fr; }
+  .dz-tap { min-width: 44px; }
+  .dz-sec { padding: 16px; }
+  .dz-hide-sm { display: none; }
+}
+.dz-now { color: var(--text) !important; font-weight: 650; font-size: 15px !important; font-variant-numeric: tabular-nums; }
+.dz-more { margin-top: 14px; }
+.dz-more summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 6px 0; }
+.dz-more[open] summary { margin-bottom: 8px; }
+.dz-setup { max-width: 760px; }
+.dz-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.dz-field { display: grid; gap: 5px; font-size: 13px; color: var(--faint); }
+.dz-field input, .dz-field select { min-height: 42px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--input); color: var(--text); font: 500 15px var(--font); }
+.dz-narrow { max-width: 560px; }
+.dz-mt { margin: 12px 0 8px; }
+.dz-mt20 { margin-top: 20px; }
+.dz-flush { margin: 0 !important; }
+.dz-strong { color: var(--text); }
+.dz-ball button { white-space: nowrap; }
+@media (max-width: 640px) { .dz-mid { grid-template-columns: repeat(3, auto); } .dz-ball { grid-column: 1 / -1; justify-self: center; } [data-mode="game"] .dz-head .dz-pick { display: none; } }
