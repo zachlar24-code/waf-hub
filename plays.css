@@ -1,0 +1,57 @@
+/* coAIch animated plays page. Uses the Hub tokens in style.css. */
+.pl-grid { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.pl-side { display: grid; gap: 12px; position: sticky; top: 76px; max-height: calc(100vh - 96px); grid-template-rows: auto auto auto minmax(0, 1fr); }
+.pl-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--input); color: var(--muted); }
+.pl-search:focus-within { border-color: var(--accent); }
+.pl-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: 500 15px/1 var(--font); outline: none; }
+.pl-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-cat { min-height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 500 13px/1 var(--font); cursor: pointer; }
+.pl-cat:hover { color: var(--text); background: var(--hover); }
+.pl-cat.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.pl-n { font-size: 13px; color: var(--faint); }
+.pl-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: grid; gap: 2px; align-content: start; }
+.pl-item { width: 100%; text-align: left; display: grid; gap: 2px; padding: 9px 10px; border: 0; border-radius: var(--r); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.pl-item:hover { background: var(--hover); }
+.pl-item.on { background: var(--accent-wash); box-shadow: inset 0 0 0 1px var(--accent); }
+.pl-item b { font-weight: 600; font-size: 15px; }
+.pl-item span { font-size: 12px; color: var(--faint); }
+.pl-empty { color: var(--muted); padding: 8px 10px; }
+
+.pl-stage { display: grid; gap: 12px; }
+.pl-catl { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+.pl-top h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 800; font-stretch: 90%; letter-spacing: -0.01em; margin-top: 2px; }
+.pl-sum { color: var(--muted); max-width: 70ch; }
+.pl-court { width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto; border-radius: var(--r-lg); background: var(--raised); }
+.pl-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.pl-count { font: 600 13px/1 var(--mono); color: var(--faint); margin-left: 6px; }
+.pl-step { text-align: center; max-width: 62ch; margin: 0 auto; min-height: 3em; font-size: 16px; }
+.pl-key { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; align-items: center; font-size: 13px; color: var(--faint); }
+.pl-k { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: -8px; border-radius: 50%; font: 800 11px/1 var(--font); }
+.pl-k-o { background: #111; color: #d8bf84; }
+.pl-k-d { color: var(--text); font-size: 16px; }
+.pl-k-b { width: 12px; height: 12px; background: #e8590c; border: 2px solid #fff; }
+.pl-k-c, .pl-k-p { width: 22px; height: 0; border-radius: 0; border-top: 3px dashed #c9a24a; }
+.pl-k-p { border-top: 3px dotted #e8590c; }
+
+/* court drawing */
+.pl-floor { fill: none; stroke: var(--muted); stroke-width: 2; opacity: 0.6; }
+.pl-paint { fill: var(--accent-wash); stroke: var(--muted); stroke-width: 2; opacity: 0.8; }
+.pl-line { fill: none; stroke: var(--muted); stroke-width: 2; opacity: 0.6; }
+.pl-board { stroke: var(--muted); stroke-width: 4; }
+.pl-rim { fill: none; stroke: #e8590c; stroke-width: 3; }
+.pl-t-cut { stroke: #c9a24a; stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; }
+.pl-t-pass { stroke: #e8590c; stroke-width: 2.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+.pl-t-def { stroke: var(--faint); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; }
+.pl-a-cut { fill: #c9a24a; }
+.pl-a-pass { fill: #e8590c; }
+.pl-def { stroke: var(--text); stroke-width: 4; stroke-linecap: round; fill: none; }
+.pl-off { fill: #111; stroke: #d8bf84; stroke-width: 1.5; }
+.pl-num { fill: #d8bf84; font: 800 15px var(--font); }
+.pl-ball { fill: #e8590c; stroke: #fff; stroke-width: 2; }
+
+@media (max-width: 900px) {
+  .pl-grid { grid-template-columns: 1fr; }
+  .pl-side { position: static; max-height: none; }
+  .pl-list { max-height: 320px; }
+  .pl-stage { order: -1; }
+}
