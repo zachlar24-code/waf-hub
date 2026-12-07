@@ -21,7 +21,7 @@
 
   var P = {}, SAVED = [], DRAFT = null, BUSY = '';
   var SHOW = ['num', 'name', 'gp', 'pts', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'or', 'dr', 'reb', 'ast', 'stl', 'blk', 'to', 'pf'];
-  var CLAUDE_PROMPT = 'Read the attached stat sheet (scorebook page, box score or export) and save it to WAF with save_stats. Copy the numbers exactly; leave out anything you cannot read and tell me what it was. Ask me which team is mine if the sheet does not say.';
+  var CLAUDE_PROMPT = 'Read the attached stat sheet (scorebook page, box score or export) and save it with the WAF save_stats tool. Copy the numbers exactly; leave out anything you cannot read and tell me what it was. Ask me which team is mine if the sheet does not say.';
 
   /* ---------- page ---------- */
   function render() {
@@ -34,8 +34,7 @@
   function addHTML() {
     return '<section class="dz-sec"><h2>Add stats</h2><div class="st-ways">' +
       '<label class="st-way"><input type="file" class="sr-only" data-file accept=".xlsx,.csv,.tsv,.txt,text/csv">' + icon('i-up') + '<b>Upload a spreadsheet</b><span>Excel (.xlsx) or CSV: a MaxPreps, GameChanger or Hudl stats export, or your own sheet. Season totals, one game, or a play-by-play export.</span></label>' +
-      '<label class="st-way"><input type="file" class="sr-only" data-photo accept="image/*" capture="environment">' + icon('i-cam') + '<b>Photo of the book</b><span>A scorebook page or a printed box score. Straight on, good light, one page per photo.</span></label>' +
-      '<div class="st-way st-way-static">' + icon('i-chat') + '<b>Or send it to your Claude</b><span>Attach a photo, PDF or file in Claude and ask it to save the stats with WAF. Works for anything, and the numbers land here.</span><button type="button" class="btn btn-sm" data-copy-prompt>' + icon('i-copy') + 'Copy the ask</button></div>' +
+      '<div class="st-way st-way-static">' + icon('i-cam') + '<b>Photo, PDF or anything else</b><span>Scorebook pages, printed box scores, PDFs: attach it in your Claude or ChatGPT with WAF connected and paste the ask. It reads the numbers, checks anything unclear with you, and saves them here.</span><div class="st-ask"><button type="button" class="btn btn-sm" data-copy-prompt>' + icon('i-copy') + 'Copy the ask</button><button type="button" class="btn btn-sm" data-copy-prompt data-open="claude">Open Claude</button><button type="button" class="btn btn-sm" data-copy-prompt data-open="chatgpt">Open ChatGPT</button></div></div>' +
       '</div>' + (BUSY ? '<p class="dz-small dz-mt" role="status">' + esc(BUSY) + '</p>' : '') + '</section>';
   }
 
@@ -111,27 +110,6 @@
       render();
     }, function (e) { BUSY = ''; render(); toast(e.message || 'Could not read that file.'); });
   }
-  function onPhoto(file) {
-    BUSY = 'Reading the photo… this takes about 20 seconds.'; render();
-    I.shrink(file).then(function (b64) { return api('/stats/photo', { method: 'POST', body: JSON.stringify({ image: b64, media_type: 'image/jpeg' }) }); })
-      .then(function (j) {
-        BUSY = '';
-        var sheets = (j.teams || []).filter(function (t) { return (t.players || []).length; }).map(function (t) { return { team: t.team || '', players: t.players, final: t.final_score }; });
-        if (!sheets.length) { render(); return toast('No player lines found in that photo. Try a closer, straighter shot.'); }
-        DRAFT = draftFrom({ kind: 'game', type: 'photo', sheets: sheets }, 'photo');
-        DRAFT.note = 'Read from your photo. Check every number against the book before saving' + (j.notes ? '. The reader said: ' + j.notes : '.');
-        render();
-      }, function (e) {
-        BUSY = ''; render();
-        if (e && (e.error === 'photo_reader_off' || e.error === 'photo_cap')) return handoff(e.note);
-        toast((e && e.error) || 'Could not read the photo.');
-      });
-  }
-  function handoff(note) {
-    var r = $('#st-root .dz-sec');
-    if (r) r.insertAdjacentHTML('beforeend', '<div class="dz-note dz-mt">' + icon('i-chat') + '<div><b>' + esc(note) + '</b><div class="dz-box-bar"><button type="button" class="btn btn-primary btn-sm" data-copy-prompt data-open>' + icon('i-copy') + 'Copy the ask and open Claude</button></div></div></div>');
-  }
-
   function readDraftInputs() {
     document.querySelectorAll('[data-sheet]').forEach(function (el) {
       var s = DRAFT.sheets[+el.getAttribute('data-sheet')];
@@ -160,14 +138,13 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.hasAttribute('data-file') && t.files[0]) return onFile(t.files[0]);
-    if (t.hasAttribute('data-photo') && t.files[0]) return onPhoto(t.files[0]);
     if (t.hasAttribute('data-map')) { readDraftInputs(); var old = DRAFT.sheets[0]; I.remap(DRAFT, +t.getAttribute('data-map'), t.value); ['team', 'side', 'kind', 'opponent', 'game_date', 'source'].forEach(function (k) { DRAFT.sheets[0][k] = old[k]; }); render(); }
   });
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-theme-toggle')) return setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     if (t.hasAttribute('data-copy-prompt')) {
-      var done = function () { toast('Copied. Paste it in Claude with the photo or file attached.'); if (t.hasAttribute('data-open')) window.open('https://claude.ai/new', '_blank', 'noopener'); };
+      var done = function () { toast('Copied. Paste it with the photo or file attached.'); var o = t.getAttribute('data-open'); if (o) window.open(o === 'chatgpt' ? (/^https:\/\/chatgpt\.com\//.test(lsGet('waf_gpt_url') || '') ? lsGet('waf_gpt_url') : 'https://chatgpt.com/') : 'https://claude.ai/new', '_blank', 'noopener'); };
       return navigator.clipboard ? navigator.clipboard.writeText(CLAUDE_PROMPT).then(done, done) : done();
     }
     if (t.hasAttribute('data-cancel')) { DRAFT = null; return render(); }
@@ -181,7 +158,7 @@
 
   render();
   if (key()) {
-    api('/profile').then(function (j) { P = (j && j.profile) || {}; }, function () {});
+    api('/me').then(function (j) { P = (j && j.profile) || {}; lsSet('waf_gpt_url', (j && j.connect && j.connect.gpt_url) || ''); }, function () {});
     loadSaved();
   }
 })();

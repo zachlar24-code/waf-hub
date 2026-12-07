@@ -2,7 +2,7 @@
    Data: GET /waf/dash (one snapshot per team, opponent and day, built by the same tools the AI uses),
    kept in localStorage so the page still works with no signal. Every in-game answer is computed here
    (engine.js = the AI's own late-game and box-score math), so it costs nothing and needs no network.
-   Anything else goes to the coach's own Claude with the game context attached. */
+   Anything else goes to the coach's own Claude or ChatGPT (their pick, kept on this device) with the game context attached. */
 (function () {
   'use strict';
   var WAF = window.WAF || {}, E = window.WAFE, root = document.documentElement;
@@ -337,17 +337,22 @@
     if (live) ctx += ' LIVE GAME: ' + G.per + ' ' + G.clock + ', ' + us + ' ' + G.us + ' - ' + th + ' ' + G.th + ', ' + (G.ball === 'us' ? 'our' : 'their') + ' ball, shot clock ' + G.sc + ', team fouls us ' + G.fu + ' them ' + G.ft + '. Answer in 3 short lines.';
     return ctx + '\n\n' + q;
   }
+  // which assistant the coach uses: Claude or ChatGPT, both with the same WAF tools
+  function ai() { return lsGet('waf_ai') === 'chatgpt' ? 'chatgpt' : 'claude'; }
+  // the WAF GPT (it has the WAF tools); plain ChatGPT until its link is set
+  function gptBase() { var u = lsGet('waf_gpt_url') || ''; return /^https:\/\/chatgpt\.com\//.test(u) ? u.replace(/[?#].*$/, '') : 'https://chatgpt.com/'; }
+  function aiName() { return ai() === 'chatgpt' ? 'ChatGPT' : 'Claude'; }
   function askClaude(q) {
-    var p = claudePrompt(q);
-    var done = function () { toast('Question copied. Opening Claude'); };
+    var p = claudePrompt(q), name = aiName();
+    var done = function () { toast('Question copied. Opening ' + name); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p).then(done, done); else done();
-    window.open('https://claude.ai/new?q=' + encodeURIComponent(p), '_blank', 'noopener');
+    window.open((ai() === 'chatgpt' ? gptBase() + '?q=' : 'https://claude.ai/new?q=') + encodeURIComponent(p), '_blank', 'noopener');
   }
   function ansHTML(o) {
     if (!o) return '';
     return '<div class="dz-call">' + esc(o.call) + '</div>' + (o.why.length ? '<ul>' + o.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
       (o.nums && o.nums.length ? '<div class="dz-nums">' + o.nums.map(function (n) { return '<span>' + esc(n[0]) + ' <b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '') +
-      '<div class="dz-ans-foot"><small>' + esc(o.foot || 'From WAF play-by-play and box scores, updated daily.') + '</small><button type="button" class="btn btn-sm" data-claude="' + esc(o.q) + '">' + icon('i-chat') + 'Ask Claude for more</button></div>';
+      '<div class="dz-ans-foot"><small>' + esc(o.foot || 'From WAF play-by-play and box scores, updated daily.') + '</small><button type="button" class="btn btn-sm" data-claude="' + esc(o.q) + '">' + icon('i-chat') + 'Ask ' + aiName() + ' for more</button></div>';
   }
 
   /* ---------- render ---------- */
@@ -379,7 +384,7 @@
     return '<div class="dz-qs">' + list.map(function (q) { return '<button type="button" class="dz-q" data-q="' + q[0] + '" data-qmode="' + mode + '" aria-pressed="' + (activeQ[mode] === q[0]) + '">' + esc(q[1]) + '</button>'; }).join('') + '</div>';
   }
   function askBox(mode) {
-    return '<form class="dz-ask" data-ask="' + mode + '"><input name="q" placeholder="Anything else? It goes to your Claude with the game attached" aria-label="Ask Claude"><button class="btn" type="submit">' + icon('i-chat') + 'Ask</button></form>';
+    return '<form class="dz-ask" data-ask="' + mode + '"><input name="q" placeholder="Anything else? It goes to your ' + aiName() + ' with the game attached" aria-label="Ask ' + aiName() + '"><select data-ai aria-label="Your assistant"><option value="claude"' + (ai() === 'claude' ? ' selected' : '') + '>Claude</option><option value="chatgpt"' + (ai() === 'chatgpt' ? ' selected' : '') + '>ChatGPT</option></select><button class="btn" type="submit">' + icon('i-chat') + 'Ask</button></form>';
   }
   function fmtDay(s) { var d = new Date(s + 'T12:00:00'); return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); }
 
@@ -393,7 +398,7 @@
     if (R) meta += (meta ? ' · ' : '') + '<b>' + esc(R.record) + '</b> (' + esc(R.season) + ') · home ' + esc(R.home) + ' · away ' + esc(R.away) + ' · within 5: ' + esc(R.within_5_pts);
     var note = '';
     var first = up[0];
-    if (first && !first.opp_id) note = '<div class="dz-note only-scout">' + icon('i-cal') + '<div><b>' + esc(fmtDay(first.date)) + ' ' + (first.home ? 'vs ' : 'at ') + esc(first.opp) + '</b> is not in WAF\'s database yet, so this shows the next game that is. Ask Claude about that game and it will use what you upload.</div></div>';
+    if (first && !first.opp_id) note = '<div class="dz-note only-scout">' + icon('i-cal') + '<div><b>' + esc(fmtDay(first.date)) + ' ' + (first.home ? 'vs ' : 'at ') + esc(first.opp) + '</b> is not in WAF\'s database yet, so this shows the next game that is. Ask ' + aiName() + ' about that game and it will use what you upload.</div></div>';
     if (D.manual) return '<div class="dz-head"><div><h1>' + esc(D.us.name) + ' vs ' + esc(D.them.name) + '</h1><div class="dz-meta">' + (D.level === 'high_school' ? 'High school' : D.level === 'college_women' ? 'College women' : 'College men') + ' · ' + (D.us.src || D.them.src ? 'numbers: ' + esc([D.us.src && 'you (' + D.us.src + ')', D.them.src && 'them (' + D.them.src + ')'].filter(Boolean).join('; ')) : 'no season numbers yet: add box scores on Your stats') + (D.noShotClock ? ' · no shot clock' : '') + '</div></div><button type="button" class="btn" data-setup>Edit game setup</button></div>';
     return '<div class="dz-head"><div><h1>' + sw + title + '</h1><div class="dz-meta">' + meta + '</div></div>' +
       (up.length ? '<label class="dz-pick">Opponent<select id="opp">' + opts + '</select></label>' : '') + '</div>' + note;
@@ -520,6 +525,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'opp' && t.value) { var u = new URL(location.href); u.searchParams.set('opp', t.value); history.replaceState(null, '', u); ans = { scout: '', game: '' }; activeQ = { scout: '', game: '' }; $('#dz-root').innerHTML = '<div class="dz-loading" role="status"><div class="sk sk-h"></div><div class="sk sk-tall"></div></div>'; return load(false); }
+    if (t.hasAttribute('data-ai')) { lsSet('waf_ai', t.value); ['scout', 'game'].forEach(function (m) { ans[m] = ans[m].replace(/Ask (Claude|ChatGPT) for more/g, 'Ask ' + aiName() + ' for more'); }); return render(); }
     if (t.hasAttribute('data-g') && G) {
       var k = t.getAttribute('data-g'), v = t.value.trim();
       if (k === 'clock') { var d = v.replace(/\D/g, ''); if (/^\d{3,4}$/.test(d) && v.indexOf(':') < 0) v = d.slice(0, -2) + ':' + d.slice(-2); if (!/^\d{1,2}:\d{2}$/.test(v)) { t.value = G.clock; return toast('Clock as m:ss, like 0:24'); } }
@@ -542,6 +548,8 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && $('body').getAttribute('data-mode') === 'game') wake(true); });
 
   if (location.hash === '#game') $('body').setAttribute('data-mode', 'game');
+  // remember the WAF GPT link for Ask ChatGPT
+  if ((lsGet(KEY) || '').trim()) fetch(String(WAF.api).replace(/\/+$/, '') + '/me', { headers: { 'x-waf-key': (lsGet(KEY) || '').trim(), Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.connect) lsSet('waf_gpt_url', j.connect.gpt_url || ''); }, function () { /* offline */ });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache is a bonus */ });
   load(false);
 })();

@@ -175,7 +175,7 @@
 .st-way > .icon { width: 22px; height: 22px; color: var(--accent-text); }
 .st-way-static { cursor: default; }
 .st-way-static:hover { border-color: var(--line); background: var(--raised); }
-.st-way .btn { align-self: flex-start; margin-top: 4px; }
+.st-ask { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .st-sheet { border-top: 1px solid var(--line-soft); padding-top: 14px; margin-top: 14px; }
 .st-sheet:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
 .st-scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line-soft); border-radius: var(--r); }
@@ -209,3 +209,4 @@
 @media (max-width: 760px) {
   .st-ways { grid-template-columns: 1fr; }
 }
+.dz-ask select { min-height: 40px; padding: 0 8px; border-radius: var(--r); border: 1px solid var(--line); background: var(--input); color: var(--text); font: 14px var(--font); }

@@ -1,6 +1,6 @@
 /* WAF stat imports for the Hub (window.WAFImport): Excel (.xlsx) and CSV files, GameChanger / MaxPreps / Hudl
-   exports, play-by-play exports, and scorebook photos. Files are read here in the browser (nothing leaves the
-   device until the coach taps Save); photos go to /waf/stats/photo. Output is always the same shape:
+   exports and play-by-play exports. Files are read here in the browser (nothing leaves the device until the
+   coach taps Save). Photos and PDFs go through the coach's own Claude or ChatGPT (save_stats tool). Output is always the same shape:
    players [{ num, name, gp, min, pts, fgm, fga, tpm, tpa, ftm, fta, or, dr, reb, ast, stl, blk, to, pf }]. */
 (function () {
   'use strict';
@@ -192,18 +192,6 @@
   }
   function remap(res, i, key) { res.map[i] = key; res.sheets = [{ team: res.sheets[0].team, players: toPlayers(res.rows, res.h, res.map) }]; return res; }
 
-  /* ---------- photos: shrink on the device, then read on the server ---------- */
-  function shrink(file) {
-    return createImageBitmap(file).then(function (bm) {
-      var s = Math.min(1, 2000 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
-      c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s);
-      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
-      return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.85); });
-    }).then(function (blob) {
-      return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = bad; r.readAsDataURL(blob); });
-    });
-  }
-
   /* ---------- a team's season from saved rows (same rules as the server's team_stats) ---------- */
   function same(a, b) { return String(a || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(b || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function isTeam(p) { return /^(team|totals?)$/i.test(p.name || ''); }
@@ -222,5 +210,5 @@
     return { team: team, from: season ? 'season sheet' : games.length + ' game' + (games.length === 1 ? '' : 's'), games: season ? Math.max.apply(null, [0].concat(players.map(function (p) { return p.gp || 0; }))) : games.length, totals: T, players: players, charted: games.filter(function (g) { return g.data && g.data.events; }).length };
   }
 
-  window.WAFImport = { readFile: readFile, remap: remap, shrink: shrink, aggregate: aggregate, KEYS: KEYS, LABEL: LABEL, SYN: SYN, guess: guess };
+  window.WAFImport = { readFile: readFile, remap: remap, aggregate: aggregate, KEYS: KEYS, LABEL: LABEL, SYN: SYN, guess: guess };
 })();
