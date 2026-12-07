@@ -238,7 +238,7 @@
 
   /* ---------- signed out ---------- */
   function renderBuyButtons() {
-    var names = { season: 'Buy Season Pass', film: 'Buy Film Pass', pack: 'Buy film pack' };
+    var names = { season: 'Buy Season Pass', lifetime: 'Buy Lifetime Pass' };
     $all('[data-buy]').forEach(function (el) {
       var k = el.getAttribute('data-buy');
       var url = WAF.buy && WAF.buy[k];
@@ -346,17 +346,13 @@
     renderView();
   }
 
-  function planName(p) { return p === 'film' ? 'Film Pass' : 'Season Pass'; }
+  function planName(p) { return p === 'lifetime' ? 'Lifetime Pass' : 'Season Pass'; }
 
   function paintTopbar() {
     var me = S.me || {};
     var p = S.profile || {};
     $('#tb-team').textContent = p.team_name || 'Your Hub';
     $('#tb-plan').textContent = planName(me.plan);
-    var n = Number(me.film_games_left) || 0;
-    $('#tb-film-n').textContent = String(n);
-    $('#tb-film').title = n + ' AI film ' + (n === 1 ? 'game' : 'games') + ' left';
-    $('#tb-film').setAttribute('aria-label', n + ' AI film ' + (n === 1 ? 'game' : 'games') + ' left');
   }
 
   function paintCounts() {
@@ -501,15 +497,11 @@
       return '<a href="#' + KINDS[k].view + '"><b class="num">' + (S.items ? counts[k] : '–') + '</b>' + KINDS[k].label + '</a>';
     }).join('');
 
-    var n = Number(me.film_games_left) || 0;
-    var packUrl = WAF.buy && WAF.buy.pack;
     var pass = '<div class="panel panel-pad pass-panel"><h2 class="sr-only">Your pass</h2>' +
       '<div class="stat-line"><span class="muted">Plan</span><span class="v">' + planName(me.plan) + '</span></div>' +
-      '<div class="stat-line"><span class="muted">AI film games left</span><span class="v num">' + n + '</span></div>' +
-      (me.season_end ? '<div class="stat-line"><span class="muted">Pass runs through</span><span class="v num">' + esc(fmtDate(me.season_end, true)) + '</span></div>' : '') +
-      '<div class="buy-pack">' + (packUrl && /^https:\/\//.test(packUrl)
-        ? '<a class="btn btn-sm" href="' + esc(packUrl) + '" target="_blank" rel="noopener">Buy 3 more film games, $20</a>'
-        : '<span class="soon">Film packs coming soon</span>') + '</div></div>';
+      (me.plan === 'lifetime' ? '<div class="stat-line"><span class="muted">Pass runs through</span><span class="v">Never expires</span></div>'
+        : me.season_end ? '<div class="stat-line"><span class="muted">Pass runs through</span><span class="v num">' + esc(fmtDate(me.season_end, true)) + '</span></div>' : '') +
+      '<div class="buy-pack"><a class="btn btn-sm" href="film.html">Open the Film Room</a></div></div>';
 
     return '<div class="view-head"><div><h1>' + (greet ? 'This week, ' + esc(greet) : 'This week') + '</h1><p class="num">' + esc(dateLine) + '</p></div></div>' +
       '<div class="week-grid">' +

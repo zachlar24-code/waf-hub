@@ -210,5 +210,11 @@
     return { team: team, from: season ? 'season sheet' : games.length + ' game' + (games.length === 1 ? '' : 's'), games: season ? Math.max.apply(null, [0].concat(players.map(function (p) { return p.gp || 0; }))) : games.length, totals: T, players: players, charted: games.filter(function (g) { return g.data && g.data.events; }).length };
   }
 
-  window.WAFImport = { readFile: readFile, remap: remap, aggregate: aggregate, KEYS: KEYS, LABEL: LABEL, SYN: SYN, guess: guess };
+  // raw rows of a spreadsheet (the Film Room's Hudl breakdown import maps its own columns)
+  function readRows(file) {
+    var name = (file.name || '').toLowerCase();
+    if (/.xls$/.test(name)) return Promise.reject(new Error('This is an old .xls file. In Excel, choose File > Save As > .xlsx (or .csv) and upload that.'));
+    return /.xlsx$/.test(name) ? file.arrayBuffer().then(readXlsx) : file.text().then(readCsv);
+  }
+  window.WAFImport = { readFile: readFile, readRows: readRows, remap: remap, aggregate: aggregate, KEYS: KEYS, LABEL: LABEL, SYN: SYN, guess: guess };
 })();

@@ -16,11 +16,13 @@
 <p class="muted">Last updated December 6, 2026</p>
 
 <h2>The short version</h2>
-<p>WAF Basketball Analytics sells a season pass that lets basketball coaches use WAF's college database and coaching tools from their own Claude or ChatGPT. We don't sell data and we don't run ads.</p>
+<p>WAF Basketball Analytics sells a season pass that lets basketball coaches use WAF's college database, Film Room and coaching tools in the Hub, and from their own Claude or ChatGPT if they want. We don't sell data and we don't run ads.</p>
 
 <h2>What we store</h2>
-<p>When you buy a pass we store your email, which pass you bought, how many AI film breakdowns you have left, and the Stripe checkout ID. Your pass key is stored scrambled (hashed) for sign-in, plus an encrypted copy so we can email it to you again if you lose it.</p>
+<p>When you buy a pass we store your email, which pass you bought, and the Stripe checkout ID. Your pass key is stored scrambled (hashed) for sign-in, plus an encrypted copy so we can email it to you again if you lose it.</p>
 <p>Your coach profile (team, level, the way you play, your terms, how you like answers, roster notes you share) and everything saved to your Hub (scouting reports, game plans, practice plans, notes) are stored with our database provider, Supabase, under your pass. Only someone with your pass key can see them.</p>
+<p>Film Room: your game video plays from your own computer and is never uploaded to WAF. We store only the possession tags you make (time in the video, play type, jersey number, result, shot spot) or import from a Hudl breakdown, the team names and date you enter, and the video's file name.</p>
+<p>Stats you upload (spreadsheets, box scores) are stored the same way, under your pass.</p>
 
 <h2>Your Claude or ChatGPT conversations</h2>
 <p>Your conversations happen in your own Claude or ChatGPT account and are covered by Anthropic's or OpenAI's privacy policy. We don't receive your conversations. We receive only what the AI sends to WAF's tools: lookups (team, player or game IDs and names), profile updates, and the reports it saves to your Hub.</p>

@@ -63,46 +63,38 @@
 
         <ol class="steps" aria-label="How it works">
           <li><span><b>Buy a pass.</b> Your key arrives by email.</span></li>
-          <li><span><b>Connect your AI.</b> Add WAF to Claude. ChatGPT is coming soon.</span></li>
-          <li><span><b>Ask for a scout.</b> Reports, game plans and practice plans save here.</span></li>
+          <li><span><b>Tag your film or import Hudl.</b> WAF writes the scout. No AI needed.</span></li>
+          <li><span><b>Want to ask questions?</b> Connect Claude. ChatGPT is coming soon.</span></li>
         </ol>
       </section>
 
       <section class="plans" aria-labelledby="plans-h">
         <div class="plans-head">
           <h2 id="plans-h">Passes</h2>
-          <p>Each pass covers one season.</p>
+          <p>Everything is in both. Pick how long.</p>
         </div>
         <div class="plan is-main">
           <h3>Season Pass</h3>
-          <div class="price num">$25<span class="per">per season</span></div>
+          <div class="price num">$25<span class="per">2026-27 season</span></div>
           <ul>
-            <li>AI coach in Claude or ChatGPT</li>
-            <li>Team stats for your schedule</li>
+            <li>Scouts on every opponent</li>
+            <li>Film Room: tag your film or import Hudl, get the scout</li>
+            <li>Game dashboard and late-game calls</li>
             <li>Your Hub for reports, plans and notes</li>
-            <li>2 AI film games</li>
+            <li>Works in Claude, or with no AI at all</li>
           </ul>
           <div class="buy" data-buy="season"></div>
         </div>
         <div class="plan">
-          <h3>Film Pass</h3>
-          <div class="price num">$99<span class="per">per season</span></div>
+          <h3>Lifetime Pass</h3>
+          <div class="price num">$50<span class="per">one time, never expires</span></div>
           <ul>
             <li>Everything in the Season Pass</li>
-            <li>1 AI film game a week, up to 20</li>
+            <li>Every season after this one</li>
           </ul>
-          <div class="buy" data-buy="film"></div>
+          <div class="buy" data-buy="lifetime"></div>
         </div>
-        <div class="plan">
-          <h3>Film pack</h3>
-          <div class="price num">$20<span class="per">one time</span></div>
-          <ul>
-            <li>3 more AI film games</li>
-            <li>Adds to any pass</li>
-          </ul>
-          <div class="buy" data-buy="pack"></div>
-        </div>
-        <p class="plans-foot">AI film games use video your team uploads.</p>
+        <p class="plans-foot">Your game video stays on your computer. WAF only saves the tags.</p>
       </section>
     </main>
   </div>
@@ -116,7 +108,6 @@
         <span class="badge" id="tb-plan">Season Pass</span>
       </div>
       <span class="spacer"></span>
-      <span class="film-left" id="tb-film" title="AI film games left"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg><b class="num" id="tb-film-n">0</b><span>film games left</span></span>
       <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch to light theme"></button>
     </header>
 
@@ -124,6 +115,7 @@
       <nav class="sidenav" aria-label="Hub sections" id="sidenav">
         <a class="nav-link" href="#week" data-nav="week"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>This week</a>
         <a class="nav-link" href="dash.html"><svg class="icon" aria-hidden="true"><use href="#i-whistle"/></svg>Game dashboard</a>
+        <a class="nav-link" href="film.html"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>Film Room</a>
         <a class="nav-link" href="stats.html"><svg class="icon" aria-hidden="true"><use href="#i-report"/></svg>Your stats</a>
         <a class="nav-link" href="#reports" data-nav="reports"><svg class="icon" aria-hidden="true"><use href="#i-report"/></svg>Reports<span class="count num" data-count="report"></span></a>
         <a class="nav-link" href="#plans" data-nav="plans"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg>Game plans<span class="count num" data-count="plan"></span></a>
