@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://jgtkawvydhrxjtpvqqfg.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Report | Coach's Hub</title>
+  <meta name="theme-color" content="#121315">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="md.js"></script>
+  <script src="app.js"></script>
+</head>
+<body data-page="report">
+  <a class="skip" href="#rp-body">Skip to report</a>
+  <header class="topbar rp-bar">
+    <a class="btn btn-ghost" href="index.html" id="back-link"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="btn-label">Back to Hub</span></a>
+    <span class="spacer"></span>
+    <button class="btn" type="button" id="print-btn" disabled><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span class="btn-label">Print</span></button>
+    <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch to light theme"></button>
+  </header>
+
+  <div id="boot" class="boot" role="status">Loading report</div>
+  <div id="report" hidden>
+    <section class="rp-head" id="rp-head">
+      <div class="rp-head-in">
+        <div class="matchup" id="matchup"></div>
+        <h1 class="rp-title" id="rp-title"></h1>
+        <p class="rp-sub" id="rp-sub" hidden></p>
+        <p class="rp-meta" id="rp-meta"></p>
+      </div>
+    </section>
+    <nav class="tabs-bar" aria-label="Report sections">
+      <div class="tabs" role="tablist" id="tabs"></div>
+    </nav>
+    <main class="rp-body" id="rp-body" tabindex="-1">
+      <div id="panels"></div>
+      <nav class="rp-pager" id="pager" aria-label="Next and previous section"></nav>
+      <p class="rp-sources" id="rp-sources" hidden></p>
+    </main>
+  </div>
+  <div id="rp-error" class="error-page" hidden></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <svg width="0" height="0" class="sr-only" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  </svg>
+</body>
+</html>

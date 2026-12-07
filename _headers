@@ -1,0 +1,26 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://jgtkawvydhrxjtpvqqfg.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+
+/*.html
+  Cache-Control: no-cache
+
+/config.js
+  Cache-Control: no-cache
+
+/app.js
+  Cache-Control: no-cache
+
+/md.js
+  Cache-Control: no-cache
+
+/style.css
+  Cache-Control: no-cache
+
+/report.html
+  X-Robots-Tag: noindex

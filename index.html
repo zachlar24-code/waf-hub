@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://jgtkawvydhrxjtpvqqfg.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coach's Hub | WAF Basketball Analytics</title>
+  <meta name="description" content="Your scouting reports, game plans and practice plans, saved by your AI.">
+  <meta name="theme-color" content="#121315">
+  <meta name="referrer" content="no-referrer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="md.js"></script>
+  <script src="app.js"></script>
+</head>
+<body data-page="hub">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="boot" class="boot" role="status">Loading your Hub</div>
+
+  <!-- Signed out -->
+  <div id="signed-out" hidden>
+    <header class="topbar">
+      <a class="mark" href="index.html"><span class="mark-glyph" aria-hidden="true">WAF</span><span class="mark-name">WAF Basketball Analytics</span></a>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch to light theme"></button>
+    </header>
+    <main id="main-out" class="out-wrap">
+      <section class="out-intro" aria-labelledby="out-h">
+        <h1 id="out-h">Coach's Hub</h1>
+        <p class="lede">Your scouting reports, game plans and practice plans in one place. Your AI saves them here while you work with it in Claude or ChatGPT.</p>
+
+        <form class="signin" id="signin-form" novalidate>
+          <label class="field" for="key-input">
+            <span>Pass key</span>
+          </label>
+          <div class="signin-row">
+            <input class="input input-key" id="key-input" name="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key from your email" required>
+            <button class="btn btn-primary" type="submit">Sign in</button>
+          </div>
+          <p class="msg" id="signin-msg" role="alert"></p>
+        </form>
+        <div class="lost">
+          <button class="btn-link" type="button" id="lost-toggle" aria-expanded="false" aria-controls="lost-form">Email me my key</button>
+          <div id="lost-form" hidden>
+            <form id="email-form" novalidate>
+              <label class="field" for="email-input"><span>Email you bought the pass with</span></label>
+              <div class="signin-row">
+                <input class="input" id="email-input" type="email" autocomplete="email" placeholder="coach@school.edu" required>
+                <button class="btn" type="submit">Send key</button>
+              </div>
+              <p class="msg" id="email-msg" role="status"></p>
+            </form>
+          </div>
+        </div>
+
+        <ol class="steps" aria-label="How it works">
+          <li><span><b>Buy a pass.</b> Your key arrives by email.</span></li>
+          <li><span><b>Connect your AI.</b> Add WAF to Claude, or open the WAF GPT in ChatGPT.</span></li>
+          <li><span><b>Ask for a scout.</b> Reports, game plans and practice plans save here.</span></li>
+        </ol>
+      </section>
+
+      <section class="plans" aria-labelledby="plans-h">
+        <div class="plans-head">
+          <h2 id="plans-h">Passes</h2>
+          <p>Each pass covers one season.</p>
+        </div>
+        <div class="plan is-main">
+          <h3>Season Pass</h3>
+          <div class="price num">$25<span class="per">per season</span></div>
+          <ul>
+            <li>AI coach in Claude or ChatGPT</li>
+            <li>Team stats for your schedule</li>
+            <li>Your Hub for reports, plans and notes</li>
+            <li>2 AI film games</li>
+          </ul>
+          <div class="buy" data-buy="season"></div>
+        </div>
+        <div class="plan">
+          <h3>Film Pass</h3>
+          <div class="price num">$99<span class="per">per season</span></div>
+          <ul>
+            <li>Everything in the Season Pass</li>
+            <li>1 AI film game a week, up to 20</li>
+          </ul>
+          <div class="buy" data-buy="film"></div>
+        </div>
+        <div class="plan">
+          <h3>Film pack</h3>
+          <div class="price num">$20<span class="per">one time</span></div>
+          <ul>
+            <li>3 more AI film games</li>
+            <li>Adds to any pass</li>
+          </ul>
+          <div class="buy" data-buy="pack"></div>
+        </div>
+        <p class="plans-foot">AI film games use video your team uploads.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Signed in -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <a class="mark" href="#week" aria-label="Coach's Hub home"><span class="mark-glyph" aria-hidden="true">WAF</span></a>
+      <div class="team">
+        <span class="team-name" id="tb-team">Your team</span>
+        <span class="badge" id="tb-plan">Season Pass</span>
+      </div>
+      <span class="spacer"></span>
+      <span class="film-left" id="tb-film" title="AI film games left"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg><b class="num" id="tb-film-n">0</b><span>film games left</span></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch to light theme"></button>
+    </header>
+
+    <div class="shell">
+      <nav class="sidenav" aria-label="Hub sections" id="sidenav">
+        <a class="nav-link" href="#week" data-nav="week"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>This week</a>
+        <a class="nav-link" href="#reports" data-nav="reports"><svg class="icon" aria-hidden="true"><use href="#i-report"/></svg>Reports<span class="count num" data-count="report"></span></a>
+        <a class="nav-link" href="#plans" data-nav="plans"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg>Game plans<span class="count num" data-count="plan"></span></a>
+        <a class="nav-link" href="#practice" data-nav="practice"><svg class="icon" aria-hidden="true"><use href="#i-whistle"/></svg>Practice plans<span class="count num" data-count="practice"></span></a>
+        <a class="nav-link" href="#notes" data-nav="notes"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>Notes<span class="count num" data-count="note"></span></a>
+        <div class="nav-sep" role="presentation"></div>
+        <a class="nav-link" href="#profile" data-nav="profile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Profile</a>
+        <a class="nav-link" href="#connect" data-nav="connect"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg>Connect your AI</a>
+        <div class="nav-bottom">
+          <button class="nav-link btn-ghost" type="button" id="signout"><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>Sign out</button>
+        </div>
+      </nav>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <svg width="0" height="0" class="sr-only" aria-hidden="true">
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M12 4v16M3.5 12h17"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-whistle" viewBox="0 0 24 24"><path d="M9 6h11v4l-5 2a6 6 0 1 1-6-6z"/><circle cx="9" cy="14" r="1.5"/><path d="M9 6V3"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+  </svg>
+</body>
+</html>
